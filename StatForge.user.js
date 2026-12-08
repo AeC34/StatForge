@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         StatForge
 // @namespace    torn-ratio-helper
-// @version      2.0.2
+// @version      2.0.3
 // @description  Live ratio panel for Torn gym stats with rep-counter automation and per-stat gym switching. Reads your gym-gain perks (Steadfast, education, property, books) from the Torn API (requires your own API key) to weight training gains by your real multipliers and protect your special-gym access ratios. Inspired by ClasixTV's original Torn ratio helper. TornPDA users should set injection time to END.
 // @author       AeC3
 // @match        https://www.torn.com/*
@@ -520,6 +520,9 @@
     .trh-row:last-child { border-bottom: 0; }
     .trh-row-l { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
     .trh-row-r { text-align: right; white-space: nowrap; }
+    /* label above value, for rows whose value is too long for one line on a phone */
+    .trh-row.trh-stack { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .trh-row.trh-stack .trh-row-r { text-align: left; white-space: normal; }
     .trh-sub { font-size: 12px; color: var(--sf-dim); }
     .trh-statcol { display: flex; flex-direction: column; flex: 1; min-width: 0; }
     .trh-bar { height: 4px; background: var(--sf-soft); border-radius: 2px; margin-top: 4px; overflow: hidden; }
@@ -1368,7 +1371,7 @@
       </div>
 
       <div class="trh-lbl">Gym gain multipliers</div>
-      <div class="trh-row"><span class="trh-row-l">From your API key</span><span class="trh-row-r">${mults}</span></div>
+      <div class="trh-row trh-stack"><span class="trh-row-l">From your API key</span><span class="trh-row-r">${mults}</span></div>
       <div class="trh-row"><span class="trh-row-l">Special-gym protection</span><span class="trh-row-r ${keeps ? '' : 'trh-warntext'}">${keeps ? 'On' : 'Off for this ratio'}</span></div>
       <div class="trh-sub" style="padding-top:4px">${gymMultsFetchedAt ? 'Updated ' + escapeHtml(new Date(gymMultsFetchedAt).toLocaleString()) : 'Not fetched yet. Set a key with perks access.'}</div>
       ${gymMultsError ? `<div class="trh-sub trh-warntext" style="padding-top:4px">Could not refresh: ${escapeHtml(gymMultsError)}${gymMultsFetchedAt ? '. Using the last values that arrived.' : '. Using 1.0 for every stat.'}</div>` : ''}
@@ -1804,7 +1807,7 @@
     ];
     return `<div class="trh-lbl">Torn API ToS — how StatForge uses your key</div>` +
       rows.map(([label, text]) =>
-        `<div class="trh-row"><span class="trh-row-l">${label}</span><span class="trh-row-r trh-dim" style="white-space:normal;max-width:65%">${text}</span></div>`).join('');
+        `<div class="trh-row trh-stack"><span class="trh-row-l">${label}</span><span class="trh-row-r trh-dim">${text}</span></div>`).join('');
   }
 
   function promptApiKey() {
