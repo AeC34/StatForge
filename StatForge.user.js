@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         StatForge
 // @namespace    torn-ratio-helper
-// @version      2.0.1
+// @version      2.0.2
 // @description  Live ratio panel for Torn gym stats with rep-counter automation and per-stat gym switching. Reads your gym-gain perks (Steadfast, education, property, books) from the Torn API (requires your own API key) to weight training gains by your real multipliers and protect your special-gym access ratios. Inspired by ClasixTV's original Torn ratio helper. TornPDA users should set injection time to END.
 // @author       AeC3
 // @match        https://www.torn.com/*
@@ -1375,7 +1375,8 @@
       <div class="trh-ctl">
         <button class="trh-btn" id="trh-set-apikey">Set API key</button>
         <button class="trh-btn" id="trh-refresh-mults">Refresh now</button>
-      </div>`;
+      </div>
+      ${tosTableHtml()}`;
     return section('settings', 'Settings', `${ratio.short} · ${STAT_LABELS[highStat]} high${dumpSummary}`, inner);
   }
 
@@ -1790,9 +1791,25 @@
   // (re)entered; perks change rarely (Steadfast is monthly), so no polling.
   let apiKey = store.get('trh_api_key', '');
 
+  // Torn's API page requires every tool that takes a key to show this table "clearly and
+  // visibly" (data storage, data sharing, purpose, key storage & sharing, key access level).
+  // It sits right under the "Set API key" button in Settings.
+  function tosTableHtml() {
+    const rows = [
+      ['Data storage', 'Only in this browser: your settings, ratio choices, training history and the fetched gym-gain multipliers. Nothing is stored on any server.'],
+      ['Data sharing', 'None. Nothing is sent anywhere except the key request to api.torn.com.'],
+      ['Purpose of use', 'Personal tool: reading your gym-gain perks so the ratio panel can account for them.'],
+      ['Key storage & sharing', 'Stored only in this browser (userscript storage), never shown or sent anywhere except api.torn.com.'],
+      ['Key access level', 'Only needs the user perks selection: a custom key with just user → perks is enough.'],
+    ];
+    return `<div class="trh-lbl">Torn API ToS — how StatForge uses your key</div>` +
+      rows.map(([label, text]) =>
+        `<div class="trh-row"><span class="trh-row-l">${label}</span><span class="trh-row-r trh-dim" style="white-space:normal;max-width:65%">${text}</span></div>`).join('');
+  }
+
   function promptApiKey() {
     const v = window.prompt(
-      'Enter your Torn API key (needs "perks" access). Stored locally in your browser only.',
+      'Enter your Torn API key (needs "perks" access). Stored locally in your browser only. See "Torn API ToS" under Settings for how it is used.',
       apiKey || '');
     if (v === null) return; // cancelled
     apiKey = v.trim();
